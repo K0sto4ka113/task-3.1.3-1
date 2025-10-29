@@ -1,14 +1,12 @@
 package ru.kata.spring.boot_security.demo.configs;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Collection;
 
 @Component
 public class SuccessUserHandler implements AuthenticationSuccessHandler {
@@ -18,18 +16,12 @@ public class SuccessUserHandler implements AuthenticationSuccessHandler {
                                         HttpServletResponse response,
                                         Authentication authentication) throws IOException {
 
-        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-
-        boolean isAdmin = authorities.stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
-
-        boolean isUser = authorities.stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER"));
-
-        if (isAdmin) {
+        if (authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
             response.sendRedirect("/admin");
-        } else if (isUser) {
-            response.sendRedirect("/user"); // Изменил на /user вместо /users/info
+        } else if (authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER"))) {
+            response.sendRedirect("/user");
         } else {
             response.sendRedirect("/");
         }
